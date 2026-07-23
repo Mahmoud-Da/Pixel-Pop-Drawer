@@ -1,0 +1,15 @@
+services:
+  pixel-pop-drawer:
+    build:
+      context: .
+    image: pixel-pop-drawer:latest
+    user: ${PIXEL_POP_UID:-10001}:${PIXEL_POP_GID:-10001}
+    environment:
+      DISPLAY: ${PIXEL_POP_DISPLAY:-host.docker.internal:0}
+      HOME: /tmp
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ./exports:/app/exports
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    init: true
