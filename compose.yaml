@@ -7,6 +7,8 @@ services:
     environment:
       DISPLAY: ${PIXEL_POP_DISPLAY:-host.docker.internal:0}
       HOME: /tmp
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      PIXEL_POP_GROQ_MODEL: ${PIXEL_POP_GROQ_MODEL:-openai/gpt-oss-20b}
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - ./exports:/app/exports

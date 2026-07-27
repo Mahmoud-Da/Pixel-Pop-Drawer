@@ -57,6 +57,8 @@ docker-run: docker-xhost ## Run with host X11 forwarding
 	docker run --rm \
 		--env DISPLAY="$(DOCKER_DISPLAY)" \
 		--env HOME=/tmp \
+		--env GROQ_API_KEY \
+		--env PIXEL_POP_GROQ_MODEL \
 		--user $(HOST_UID):$(HOST_GID) \
 		--volume /tmp/.X11-unix:/tmp/.X11-unix:rw \
 		--volume "$(CURDIR)/exports:/app/exports" \

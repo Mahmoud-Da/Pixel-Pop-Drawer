@@ -5,7 +5,8 @@ Python and Tkinter. Enter an idea such as `purple space rocket`, `red cat`, or
 `sharp gaming robot`; the application interprets the subject, color, and style,
 then traces a deterministic sticker design with an animated pen.
 
-The generator runs entirely offline and has no runtime Python dependencies.
+Offline mode runs entirely locally and has no runtime Python dependencies. Online
+mode can ask a model hosted by Groq to turn any prompt into validated vector geometry.
 
 ## Features
 
@@ -18,6 +19,7 @@ The generator runs entirely offline and has no runtime Python dependencies.
 - Repeatable designs for repeatable prompts
 - Pause, speed, regenerate, and PostScript export controls
 - Local and Docker workflows
+- Offline/online mode switch with LLM-designed shapes
 
 ## Requirements
 
@@ -67,10 +69,37 @@ make check
 | Control | Action |
 | --- | --- |
 | Enter / Draw It | Generate the typed prompt |
-| Space | Pause or resume the moving pen |
-| N / New Sticker | Start a random sticker |
-| S / Save | Export the canvas as color PostScript |
+| Pause / Resume | Pause or resume the moving pen |
+| New Sticker | Start a random sticker |
+| Save | Export the canvas as color PostScript |
 | Speed | Cycle through Chill, Breezy, and Turbo |
+| Mode | Switch between the local generator and online AI drawing |
+
+## Online mode
+
+Set a Groq API key before starting the app:
+
+```bash
+cp .env.example .env
+# Add your GROQ_API_KEY to .env, then load it:
+set -a
+source .env
+set +a
+make run
+```
+
+Click `MODE: OFFLINE` to change it to `MODE: ONLINE`, enter a drawing request,
+and click `DRAW IT`. The Groq-hosted model calculates normalized vector geometry;
+the app validates it before drawing. The default model is
+`openai/gpt-oss-20b`. You can override it with `PIXEL_POP_GROQ_MODEL`, or point
+at another compatible Groq Chat Completions endpoint with
+`PIXEL_POP_GROQ_API_URL`.
+
+For Docker Compose, pass the key into the container:
+
+```bash
+GROQ_API_KEY="your-api-key" make docker-up
+```
 
 ## Docker
 
@@ -131,7 +160,18 @@ host address exposed to Docker, and run `docker compose up --build`.
 ├── src/pixel_pop_drawer/
 │   ├── __init__.py            # Public package API
 │   ├── __main__.py            # python -m entry point
-│   └── app.py                 # UI, animation, and generation engine
+│   ├── app.py                 # Launch-only entry point
+│   ├── common/
+│   │   ├── controller.py      # Tkinter controller and animation lifecycle
+│   │   ├── geometry.py        # Shape math and path interpolation
+│   │   ├── models.py          # Shared immutable domain models
+│   │   ├── renderer.py        # Object-oriented canvas sticker renderer
+│   │   └── theme.py           # Palettes and visual constants
+│   ├── offline/
+│   │   ├── designs.py         # Procedural design factory
+│   │   └── prompts.py         # Offline prompt interpretation
+│   └── online/
+│       └── client.py          # Groq client and vector-plan validation
 ├── tests/test_shapes.py       # Unit tests
 ├── Dockerfile                 # Reproducible non-root image
 ├── compose.yaml               # X11 and export-volume configuration

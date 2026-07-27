@@ -4,6 +4,7 @@ url = "https://pypi.org/simple"
 verify_ssl = true
 
 [packages]
+certifi = "*"
 
 [dev-packages]
 pytest = ">=8.0,<9"
